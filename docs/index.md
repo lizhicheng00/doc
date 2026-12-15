@@ -6,22 +6,27 @@ CDE 为业务系统提供云端开发容器。通过 HTTP API 可以按模板创
 
 ## 配置凭证
 
-向接入方获取 CDE API 地址、对应环境的 API Key 和可用模板 ID。Bash 示例需要 curl、jq 和 uuidgen。
+测试环境公网 API 地址为 `https://devbox-test.developer.myhuaweicloud.com`。Scheduler 的业务接口走 HTTPS 443，路径从 `/v1/instances` 开始。访问来源须在测试 ELB 白名单中。向接入方获取测试环境的 API Key 和可用模板 ID。Bash 示例需要 curl、jq 和 uuidgen。
 
 ::: code-group
 ~~~bash [Linux / macOS]
-export CDE_API_URL="https://cde.example.com"
+export CDE_API_URL="https://devbox-test.developer.myhuaweicloud.com"
 read -r -s -p 'CDE API Key: ' CDE_API_KEY
 export CDE_API_KEY
 ~~~
 
 ~~~powershell [PowerShell]
-$env:CDE_API_URL = "https://cde.example.com"
+$env:CDE_API_URL = "https://devbox-test.developer.myhuaweicloud.com"
 $env:CDE_API_KEY = Read-Host "CDE API Key" -MaskInput
 ~~~
 :::
 
-下方命令使用 Bash。请换成接入方提供的 API 地址，并通过请求头 `X-API-Key` 发送密钥。保管好 API Key 和连接令牌，避免写入源码、日志或 Git。
+下方命令使用 Bash。先用查询接口检查入口和 API Key。HTTP 200 表示请求已到达 Scheduler 并通过鉴权。切换环境时更新 API 地址和对应的 API Key。保管好 API Key 和连接令牌，避免写入源码、日志或 Git。
+
+~~~bash
+curl -fsS "$CDE_API_URL/v1/instances?limit=1" \
+  -H "X-API-Key: $CDE_API_KEY" | jq
+~~~
 
 ## 选择模板
 
